@@ -93,7 +93,7 @@
                             Fn *dispatch-op $ -> Unit
                             -> Unit
                           d! $ app.schema/Op :write-code $ js-ffi.contract/expect-string |JSON.stringify
-                            js/JSON.stringify (to-js-data tree) nil 2
+                            js/JSON.stringify (to-js-data tree) js/undefined 2
                       <> |JSON
                     space-x 8
                     button
@@ -342,7 +342,7 @@
           :schema $ quote $ Fn (-> respo.dom/DomElement) (:features :js-ffi)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (nil? build-errors)
+            if (js-nullish? build-errors)
               do (remove-watch! *store :changes) (clear-cache!)
                 add-watch! *store :changes $ fn (r prev) (render-app!)
                 render-app!
