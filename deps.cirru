@@ -1,5 +1,5 @@
 
-{} (:calcit-version |0.53.0)
+{} (:calcit-version |0.60.1)
   :version |0.1.4
   :dependencies $ {} (|Cirru/respo-cirru-editor |0.7.9)
     |Respo/reel.calcit |0.11.16

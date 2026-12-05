@@ -129,7 +129,7 @@
                     :value code
                     :disabled true
           :examples $ []
-          :schema $ quote $ Fn respo.schema/States String cirru-editor.schema/Store (-> respo.schema/Component) (:features :io :js-ffi :state)
+          :schema $ quote $ Fn app.schema/States String app.schema/EditorStore (-> respo.schema/Component) (:features :io :js-ffi :state)
         'css-link $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstyle css-link
             {}
@@ -177,7 +177,7 @@
                 .prevent-default! $ :event event
             , &unit
           :examples $ []
-          :schema $ quote $ Fn cirru-editor.schema/Store
+          :schema $ quote $ Fn app.schema/EditorStore
             Fn app.schema/Op $ -> Unit
             , respo.schema/RespoEvent (-> Unit) (:features :js-ffi)
         'on-update! $ %{} 'CodeEntry (:doc |)
@@ -186,7 +186,7 @@
             focus!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn cirru-editor.schema/Store
+          :schema $ quote $ Fn app.schema/EditorStore
             Fn app.schema/Op $ -> Unit
             -> Unit
             :features :io :js-ffi
@@ -308,7 +308,7 @@
                   (:states cursor folded?)
                     assoc @*store :states $ decode-map-as
                       update-state-tree (:states @*store) cursor folded?
-                      , respo.schema/States
+                      , schema/States
               reset! *store next-store
             , &unit
           :examples $ []
@@ -372,16 +372,25 @@
             js-ffi.browser :as browser
     'app.schema $ %{} 'FileEntry
       :defs $ {}
+        'EditorStore $ %{} 'CodeEntry
+          :doc "|Local type alias matching cirru-editor.schema/Store."
+          :code $ quote $ deftype EditorStore (Map Tag Dynamic)
+          :examples $ []
+          :schema $ quote TypeDef
         'Op $ %{} 'CodeEntry (:doc "|Actions dispatched by the explorer and editor.")
-          :code $ quote $ defenum Op (:save cirru-editor.schema/Store) (:write-code String)
+          :code $ quote $ defenum Op (:save EditorStore) (:write-code String)
             :load-tree $ List calcit.core/CirruNode
             :states (List respo.schema/CoordKey) Bool
           :examples $ []
           :schema $ quote EnumDef
         'SiteStore $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defstruct SiteStore (:states respo.schema/States) (:snapshot cirru-editor.schema/Store) (:code String)
+          :code $ quote $ defstruct SiteStore (:states States) (:snapshot EditorStore) (:code String)
           :examples $ []
           :schema $ quote StructDef
+        'States $ %{} 'CodeEntry (:doc "|Local type alias matching respo.schema/States.")
+          :code $ quote $ deftype States (Map Dynamic Dynamic)
+          :examples $ []
+          :schema $ quote TypeDef
         'examples $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def examples
             {}
@@ -414,7 +423,7 @@
               :focus $ []
               :clipboard $ []
           :examples $ []
-          :schema $ quote cirru-editor.schema/Store
+          :schema $ quote EditorStore
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store
             SiteStore :states ({}) :snapshot snapshot :code |
