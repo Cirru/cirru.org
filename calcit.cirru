@@ -93,7 +93,7 @@
                             Fn *dispatch-op $ -> Unit
                             -> Unit
                           d! $ app.schema/Op :write-code $ js-ffi.contract/expect-string |JSON.stringify
-                            js/JSON.stringify (to-js-data tree) js/undefined 2
+                            js/JSON.stringify (calcit.js/to-js-data tree) js/undefined 2
                       <> |JSON
                     space-x 8
                     button
@@ -316,7 +316,7 @@
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
-            if config/dev? $ load-console-formatter!
+            if config/dev? $ calcit.js/load-console-formatter!
             render-app!
             add-watch! *store :changes $ fn (s p) (render-app!)
             browser/add-event-listener! |keydown $ fn (event)
