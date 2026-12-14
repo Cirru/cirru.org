@@ -295,7 +295,7 @@
         '*store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *store schema/store
           :examples $ []
-          :schema $ quote $ Ref schema/SiteStore
+          :schema $ quote $ Ref schema/SiteStore (:open :cache)
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op)
             when config/dev? $ println |Dispatch: op
@@ -306,9 +306,10 @@
                   (:load-tree tree)
                     assoc @*store :snapshot $ .assoc (:snapshot @*store) :tree tree
                   (:states cursor folded?)
-                    assoc @*store :states $ decode-map-as
+                    assoc @*store :states $ match
                       update-state-tree (:states @*store) cursor folded?
-                      , schema/States
+                      (Map next-states) next-states
+                      _ $ :states @*store
               reset! *store next-store
             , &unit
           :examples $ []
@@ -346,8 +347,12 @@
               do (remove-watch! *store :changes) (clear-cache!)
                 add-watch! *store :changes $ fn (r prev) (render-app!)
                 render-app!
-                hud! |ok~ |Ok
-              hud! |error build-errors
+                let
+                    show-hud! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
+                  show-hud! |ok~ |Ok
+              let
+                  show-hud-err! $ js-cast hud! $ Fn String JsObject (-> Unit) (:features :io :js-ffi)
+                show-hud-err! |error build-errors
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -374,7 +379,7 @@
       :defs $ {}
         'EditorStore $ %{} 'CodeEntry
           :doc "|Local type alias matching cirru-editor.schema/Store."
-          :code $ quote $ deftype EditorStore (Map Tag Dynamic)
+          :code $ quote $ deftype EditorStore (Map Tag respo.schema/StateValue)
           :examples $ []
           :schema $ quote TypeDef
         'Op $ %{} 'CodeEntry (:doc "|Actions dispatched by the explorer and editor.")
@@ -388,7 +393,7 @@
           :examples $ []
           :schema $ quote StructDef
         'States $ %{} 'CodeEntry (:doc "|Local type alias matching respo.schema/States.")
-          :code $ quote $ deftype States (Map Dynamic Dynamic)
+          :code $ quote $ deftype States (Map respo.schema/StateValue respo.schema/StateValue)
           :examples $ []
           :schema $ quote TypeDef
         'examples $ %{} 'CodeEntry (:doc |)
