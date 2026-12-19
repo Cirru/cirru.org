@@ -23,7 +23,7 @@
                     {}
                       :style $ {} (:margin 8) (:cursor :pointer)
                       :on-click $ fn (_event d!)
-                        hint-fn $ Fn respo.schema/RespoEvent
+                        fn-type $ Fn respo.schema/RespoEvent
                           Fn *dispatch-op $ -> Unit
                           -> Unit
                         d! $ app.schema/Op :load-tree example
@@ -77,7 +77,7 @@
                 div
                   {} $ :class-name $ str-spaced css/flex css/column
                   comp-candidates
-                  comp-editor states snapshot on-update! on-command
+                  comp-editor states snapshot on-update! on-command $ fn (cursor folded?) (app.schema/Op :states cursor folded?)
                 ; div $ {} $ :style
                   {} (:width 1)
                     :background-color $ hsl 0 0 100 0.3
@@ -89,7 +89,7 @@
                     button
                       {} (:class-name css/button)
                         :on-click $ fn (_event d!)
-                          hint-fn $ Fn respo.schema/RespoEvent
+                          fn-type $ Fn respo.schema/RespoEvent
                             Fn *dispatch-op $ -> Unit
                             -> Unit
                           d! $ app.schema/Op :write-code $ js-ffi.contract/expect-string |JSON.stringify
@@ -99,7 +99,7 @@
                     button
                       {} (:class-name css/button)
                         :on-click $ fn (_event d!)
-                          hint-fn $ Fn respo.schema/RespoEvent
+                          fn-type $ Fn respo.schema/RespoEvent
                             Fn *dispatch-op $ -> Unit
                             -> Unit
                           d! $ app.schema/Op :write-code $ format-cirru-edn tree
@@ -108,7 +108,7 @@
                     button
                       {} (:class-name css/button)
                         :on-click $ fn (_event d!)
-                          hint-fn $ Fn respo.schema/RespoEvent
+                          fn-type $ Fn respo.schema/RespoEvent
                             Fn *dispatch-op $ -> Unit
                             -> Unit
                           d! $ app.schema/Op :write-code $ format-cirru tree
@@ -117,7 +117,7 @@
                     button
                       {} (:class-name css/button)
                         :on-click $ fn (_event d!)
-                          hint-fn $ Fn respo.schema/RespoEvent
+                          fn-type $ Fn respo.schema/RespoEvent
                             Fn *dispatch-op $ -> Unit
                             -> Unit
                           d! $ app.schema/Op :write-code $ -> tree (map format-node-as-lisp)
@@ -295,7 +295,7 @@
         '*store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *store schema/store
           :examples $ []
-          :schema $ quote $ Ref schema/SiteStore (:open :cache)
+          :schema $ quote $ Ref schema/SiteStore
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op)
             when config/dev? $ println |Dispatch: op
@@ -311,6 +311,7 @@
                       (Map next-states) next-states
                       _ $ :states @*store
               reset! *store next-store
+              render-app!
             , &unit
           :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :state)
@@ -319,7 +320,6 @@
             println "|Running mode:" $ if config/dev? |dev |release
             if config/dev? $ calcit.js/load-console-formatter!
             render-app!
-            add-watch! *store :changes $ fn (s p) (render-app!)
             browser/add-event-listener! |keydown $ fn (event)
               let
                   key-event $ browser/keyboard-event-host event
@@ -344,9 +344,7 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (remove-watch! *store :changes) (clear-cache!)
-                add-watch! *store :changes $ fn (r prev) (render-app!)
-                render-app!
+              do (clear-cache!) (render-app!)
                 let
                     show-hud! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
                   show-hud! |ok~ |Ok
@@ -416,7 +414,7 @@
           :schema $ quote $ Map Tag (List CirruNode)
         'inline $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro inline (path)
-            read-file $ str |examples/ path
+            quasiquote $ include-text $ ~ (str |examples/ path)
           :examples $ []
           :schema $ quote $ Macro (Expr String)
             -> $ Expr String
